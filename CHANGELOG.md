@@ -8,7 +8,7 @@ packages it describes.
 Each release names the majors it was written against. A guideline that only holds for one major says
 so inline rather than forking the file.
 
-## [Unreleased] - 4.2.0 – SDK 4.2–4.3: the Partners API, a refusal's way to the fix
+## [4.2.0] - 2026-12-01 – SDK 4.2–4.3: the Partners API, a refusal's way to the fix
 
 Written against **odata 5.1 · core 8.5 · sdk 4.3**. A **minor**: the `conflict` is unchanged, and what holds only from
 SDK 4.2 or Core 8.4 on says so inline. Ships with the SDK 4.3 tag and never before it.
