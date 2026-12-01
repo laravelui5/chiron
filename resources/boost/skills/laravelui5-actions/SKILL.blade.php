@@ -227,6 +227,12 @@ class CreateGroupAction extends AbstractUi5Action { /* … */ }
   `params` fill the `{placeholder}` tokens; `body` is the JSON payload. `DELETE` carries a body
   too. The resolved response carries the commit `message` (toast), the `touched` refresh hints,
   and any business `messages`. A call to a name not in the manifest throws on the frontend.
+- **A failed call** (Core 8.5+): extend `com/laravelui5/core/BaseController` and route the catch through
+  `handleActionError(err)` — `void this.handleActionError(err)` in TypeScript. A refusal (`422`) with business
+  messages opens the message popover by the view's `messagesButton` (its press handler is `.onMessages`; the
+  component sets `Messaging.getMessageModel()` as model `message` once); a message with an action jumps from there.
+  Anything else goes into a MessageBox. Do not write your own MessageBox handler for a refusal — the reasons' actions
+  would be lost. Each call replaces the previous call's business messages.
 - **Upload** (Core 8.2): a body with a file goes with `LaravelUi5.upload(namespace, params, body)`
   — same signature and response handling as `call`, sent as multipart. The file is a body field
   with a `file` rule in the FormRequest; the handler reads an `UploadedFile` off

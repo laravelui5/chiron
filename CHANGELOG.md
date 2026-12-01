@@ -8,6 +8,33 @@ packages it describes.
 Each release names the majors it was written against. A guideline that only holds for one major says
 so inline rather than forking the file.
 
+## [Unreleased] - 4.2.0 – SDK 4.2–4.3: the Partners API, a refusal's way to the fix
+
+Written against **odata 5.1 · core 8.5 · sdk 4.3**. A **minor**: the `conflict` is unchanged, and what holds only from
+SDK 4.2 or Core 8.4 on says so inline. Ships with the SDK 4.3 tag and never before it.
+
+### SDK 4.2
+
+- **The Partners API** (`laravelui5-partners`, two sections new): partner master data changes through five ports —
+  `PartnersInterface`, `RelationshipsInterface`, `PartnerRolesInterface`, `AddressesInterface`,
+  `AuthorizationsInterface` —, a day passed for begin and end, a refusal rolled back with
+  `PartnerChangeRefusedException::rollback()`; a module that derives takes part as a vetoer (`review()` objects with a
+  reason in its bundle and an optional intent to the fix, `apply()` acts in the same unit of work). The models carry no
+  guard any more; *Do not* gains *write the partner models*. The exceptions the guards threw are no longer named.
+  (`meta/specs/sdk/partners-api-v1.0.md`, SDK ROADMAP `OP102`.)
+- **Tests** write partner master data with `given()` from `laravelui5/sdk-testing` (the skill and the SDK guideline).
+- **The SDK guideline** names the Partners API beside the automation actor.
+- **A work item's action is an `AbstractIntent`** (`laravelui5-work-items`): the example passes
+  `new Ui5ArtifactOpenIntent(…)`; the array form of SDK 4.0 is deprecated. (`meta/specs/sdk/work-items-v1.0.md` WI‑D25.)
+
+### Core 8.4–8.5, SDK 4.3
+
+- **A failed action's surfacing is Core's** (`laravelui5-actions`): extend Core's `BaseController`, route the catch
+  through `handleActionError()`, give the view a `messagesButton`; no own MessageBox for a refusal. (Core ROADMAP
+  `OP99`.)
+- **An objection's action is a jump** (`laravelui5-partners`): the client shows it as the active title in the message
+  popover; give one only where the fix lies elsewhere.
+
 ## [4.1.0] - 2026-11-24 – A fresh app: what the generator does not know
 
 Written against **odata 5.1 · core 8.2 · sdk 4.1**. A **minor**: guidance added, nothing changed.

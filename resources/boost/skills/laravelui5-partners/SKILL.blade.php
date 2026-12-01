@@ -7,9 +7,12 @@ description: >-
   Covers the users.partner_id bridge and HasPartnerInterface, the four different things called
   "role" and how to tell them apart, PartnerType, org partners vs tenant, the installation's three
   rows (platform owner, operator, tenant) and the automation actor, and the #[PartnerRole] /
-  #[RelationshipType] catalogs. Triggers: "partner", "who is the current user", "users.partner_id",
+  #[RelationshipType] catalogs, and — since SDK 4.2 — the Partners API: changing partner master data
+  through its ports and taking part in every change as a vetoer. Triggers: "partner", "who is the current user", "users.partner_id",
   "HasPartner", "customer", "supplier", "employed_by", "acts_for", "contact person", "operator",
-  "tenant", "automation actor", "system_level", "org partner", "which role do I mean", "sdk_partners".
+  "tenant", "automation actor", "system_level", "org partner", "which role do I mean", "sdk_partners",
+  "change a partner", "end an employment", "assign a role", "vetoer", "PartnerChangeRefusedException", "objection",
+  "given()".
 license: MIT
 metadata:
   author: laravelui5
@@ -144,19 +147,71 @@ The SDK ships `employed_by`, `acts_for`, `owns`, `shareholder_of`, `member_of`, 
 `affiliate_of` and the three rungs of a tenant's ladder (`LadderRung`: `operator_for`, `consultant_for`,
 `it_contact_for` — one holder per rung at a time; the Partners app refuses a second).
 
-**A person is `employed_by` its organisation directly, never by a department** — the department is `member_of`. Since
-SDK 3.5 an employment at a department is refused (`EmploymentAtDepartmentException`, 422): it would make the department the
-person's organisation, and everything scoped to it would see the department instead of the company.
+**A person is `employed_by` its organisation directly, never by a department** — the department is `member_of`. An
+employment at a department is refused (since SDK 4.2 an objection of the Partners API, before an exception of the
+model): it would make the department the person's organisation, and everything scoped to it would see the department
+instead of the company.
 
 **What held is ended, never deleted** (since SDK 3.5). Relationships, classifications and contacts are dated rows; removing one that
 has held sets its `valid_until`, only a row that never held is deleted. An edit changes only what describes an edge
 (the function title); a different primary flag ends the edge and begins a new one; a different **type** is refused
 (`RelationshipTypeByEndException`) — end it and create one of the other type. The same edge twice at the same time is
-refused (`OverlappingValidityException`); one after the other is fine. Relationships are audited.
+refused; one after the other is fine. Relationships are audited.
 
 They are the **vocabulary**, not the assignments. See the `laravelui5-settings` skill,
 `references/customizing.md` — and never write to those tables at runtime, because the next sync
 deletes undeclared rows.
+
+## Changing partner master data — the Partners API
+
+*Since SDK 4.2.* Partner master data changes **through five ports only** — `@api` Laravel services in
+`LaravelUi5\Sdk\Partners\Contracts`, injected like any service:
+
+| Port | Changes |
+|---|---|
+| `PartnersInterface` | a partner (`create`, `update`, `archive`, `restore`) and its profiles |
+| `RelationshipsInterface` | an edge: `begin`, `end`, `describe`, `setPrimary` |
+| `PartnerRolesInterface` | a partner role: `assign`/`end` at a home, `linkContact`/`unlinkContact` |
+| `AddressesInterface` | an address, by its id |
+| `AuthorizationsInterface` | roles, scoped roles, groups, abilities |
+
+The models' write surface is internal; their `#[ReadSurface]` is what you read. **Time is a day you pass:** a begin
+holds from `$from`; an end takes `$at`, the first day it no longer holds (a row that never held is deleted). A port
+writes in a run — an action, an audited job, an audited command. In an action's handler:
+
+```php
+try {
+    $this->relationships->end($partner, $org, RelationshipTypeCode::EmployedBy, $at);
+} catch (PartnerChangeRefusedException $refused) {
+    return $refused->rollback($transaction);   // every objection as an error, a 422
+}
+```
+
+## Taking part in every change — a vetoer
+
+When your module derives from a partner — a cost centre from an employment, open items from a customer —, it does
+not listen for model events. It registers a **vetoer** (`PartnerChangeVetoerInterface`) by container tag:
+
+```php
+$this->app->tag([HomeCostCentreVetoer::class], PartnerChangeVetoerInterface::class);
+```
+
+- **`review(PartnerChange $change): list<Objection>`** — why this change must not happen. Reads, never writes. Every
+  vetoer is asked and **all** objections are collected; one or more and nothing is written.
+- **`apply(PartnerChange $change): void`** — the change went through: act on it, in the same unit of work. An
+  exception here rolls the whole unit back.
+- **An objection** is a reason in **your module's bundle** — `Objection::of('…', from: YourApp::NAMESPACE, params:
+  […])` — and, where you have one, an `AbstractIntent` into the app where the reason is fixed (`action:`). The client
+  shows it as the message's active title in the message popover and jumps on a press (Core 8.4+) — give an action only
+  where the fix lies elsewhere than the page the person is on.
+- `PartnerChange` names the `port` and the `verb`, the `partner`, the `type` (the code), `related`/`on`,
+  `from`/`until`, `before`/`after` and the `run` (automation or a person).
+
+The SDK's own rules are vetoers too — the shape, the ladder, the platform owner's rows — and object the same way.
+
+**In tests**, write partner master data with `given()` from `laravelui5/sdk-testing` (dev): `given()->partner([...])`,
+`relate()`, `classify()`, `role()`, `scopedRole()`, `group()`, `abilityOf()`, `address()` — through the same ports,
+so a test meets the vetoers production meets.
 
 ## Do not
 
@@ -171,6 +226,9 @@ deletes undeclared rows.
 - **Do not employ a person by a department.** `employed_by` the organisation, `member_of` the department.
 - **Do not delete a relationship or a classification that has held.** End it; the history is what the Foundation and
   the audit read.
+- **Do not write the partner models** (`Partner`, `PartnerRelationship`, `PartnerRoleAssignment`, `PartnerAddress`,
+  `RoleAssignment`, `GroupAssignment`, `AbilityAssignment`) — since SDK 4.2 they carry no guard; the rules live in the
+  ports' vetoers. Change through the ports; take part through a vetoer, never a model event.
 - **Do not model a login as a partner**, or delete a partner to remove access. Delete the login
   object.
 @endif

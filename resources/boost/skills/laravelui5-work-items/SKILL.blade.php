@@ -39,6 +39,7 @@ in a calendar; only a missed one is an exception.
 ## Write the rule
 
 ```php
+use LaravelUi5\Sdk\Intent\Ui5ArtifactOpenIntent;
 use LaravelUi5\Sdk\WorkItems\Contracts\WorkItemRuleInterface;
 use LaravelUi5\Sdk\WorkItems\Enums\WorkItemSeverity;
 use LaravelUi5\Sdk\WorkItems\WorkItemFinding;
@@ -59,7 +60,7 @@ final readonly class MissingTariffRule implements WorkItemRuleInterface
                 text: "{$object->code}: kein Tarif für Beratung.",
                 fix: 'Den Tarif in der Controlling-App anlegen.',
                 severity: WorkItemSeverity::Action,     // or Notice — asks for a look
-                action: ['intent' => 'ui5-artifact.open', 'target' => 'com.example.controlling'],
+                action: new Ui5ArtifactOpenIntent('com.example.controlling'),   // an AbstractIntent
             );
         }
     }
@@ -80,7 +81,9 @@ $this->app->tag([MissingTariffRule::class], WorkItemRuleInterface::class);
   the old one resolves.
 - **The text is free text in the tenant's base language** — the run writes it at night, with no request to take a
   language from. No message keys.
-- **The action opens the subject in the app that owns it.** The inbox never edits.
+- **The action opens the subject in the app that owns it.** The inbox never edits. It is an `AbstractIntent`
+  (`Ui5ArtifactOpenIntent` for an app), stored as `{name, parameters}`; never the array form of SDK 4.0 —
+  deprecated since 4.2, gone with the next major.
 
 ## The addressee
 

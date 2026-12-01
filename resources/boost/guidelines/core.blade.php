@@ -293,6 +293,10 @@ audited command, audited job) composes units of work; a unit of work composes pl
 - What runs without a person runs as the **automation actor** — the partner whose e-mail the SDK setting
   `automation_actor` names, any type, set by the operator; by default Pragmatiqu IT's support department, which
   `ui5:intake` writes. A new database: `ui5:intake` → `ui5:sync` → `ui5:tenant`.
+- Partner master data — partners, relationships, partner roles, addresses, roles, groups, abilities — changes through
+  the **Partners API** only (since SDK 4.2): its ports in `LaravelUi5\Sdk\Partners\Contracts`, never the models. A
+  module that derives from a partner takes part as a vetoer (`PartnerChangeVetoerInterface`, tagged) — see
+  `laravelui5-partners`. Tests write it with `given()` from `laravelui5/sdk-testing`.
 
 ### Use only what the SDK marks `@api`
 
