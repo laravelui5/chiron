@@ -8,6 +8,21 @@ packages it describes.
 Each release names the majors it was written against. A guideline that only holds for one major says
 so inline rather than forking the file.
 
+## [4.3.0] - 2026-12-04 – SDK 4.4: a run is a frame
+
+Written against **odata 5.1 · core 8.5 · sdk 4.4**. A **minor**. Ships with the SDK 4.4 tag and never before it.
+
+### SDK 4.4
+
+- **Who acts and when, outside `handle()`** (`laravelui5-jobs-and-units`, a section new): code without the
+  `SdkContext` takes `Runs` and reads `current()` — `setBy`, `onBehalfOf`, `at`, `namespace`; it always answers.
+  *Never* the container's `SdkContext`, *never* `now()` for the run's time. `RunContextFactory` makes runs, the
+  triggers call it. (`meta/specs/sdk/audited-execution-v1.0.md` D44, D45, SDK ROADMAP `OP116`.)
+- **A dispatch is queued when its `PendingDispatch` dies** (`laravelui5-jobs-and-units`, a section new): an arrow
+  function returns `Job::dispatch()`, and a bracket that sets the `Context` has closed before the job is queued — it
+  runs without the run, silently. `Runs::within()` lets a returned dispatch go inside the run; every other bracket
+  takes the dispatch as a statement. (D45 (8).)
+
 ## [4.2.0] - 2026-12-01 – SDK 4.2–4.3: the Partners API, a refusal's way to the fix
 
 Written against **odata 5.1 · core 8.5 · sdk 4.3**. A **minor**: the `conflict` is unchanged, and what holds only from

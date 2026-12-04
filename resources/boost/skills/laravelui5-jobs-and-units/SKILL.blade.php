@@ -91,6 +91,44 @@ final class DunInvoicesJob extends AbstractAuditedJob
   was rolled back. A job carries no `#[Act]`; its trigger's gate is the gate.
 - Declared with `AbstractJob` (one `jobs` segment, `JOB`); an undeclared job is refused when it runs.
 
+## Who acts and when, outside `handle()`
+
+Code without the `SdkContext` — a model hook, a service built before the run — takes `Runs` and reads `current()`:
+who started the run (`setBy`), as whom (`onBehalfOf`), when (`at`), for which module (`namespace`). Outside a run it
+answers with the request's context, the person signed in, or the automation actor; `running()` is null there.
+
+```php
+public function __construct(private Runs $runs) {}
+
+$run = $this->runs->current();
+$row->fill(['set_by' => $run->setBy, 'on_behalf_of' => $run->onBehalfOf]);
+```
+
+- **Never** `app(SdkContext::class)` or `$container->make(SdkContext::class)` outside `handle()`.
+- **Never** `now()` for the run's time — `$run->at`; a job's is its own.
+- `RunContextFactory` *makes* runs, one method per trigger; the SDK's triggers call it. Read through `Runs`, not the
+  factory.
+
+## A dispatch is queued when its `PendingDispatch` dies
+
+`Job::dispatch()` queues nothing yet: it returns a `PendingDispatch`, which queues the job in its destructor. The job
+takes Laravel's `Context` — and with it the run — as it is **at that moment**. As a statement the object dies at the
+end of the line. Returned out of a closure — **an arrow function returns its expression** — it dies after whatever
+wrapped the closure has finished.
+
+- `Runs::within($run, fn () => Job::dispatch())` is safe: `within()` lets a returned `PendingDispatch` go inside the
+  run and returns `null` for it. Configure the job inside (`fn () => Job::dispatch()->onQueue('x')`), never on what
+  `within()` returns.
+- **Any other bracket that sets the `Context` keeps the trap** — `Context::scope()`, a `try`/`finally` that restores
+  state, a helper that returns the closure's result. There `fn () => Job::dispatch()` queues the job after the run
+  closed: it runs as the automation actor, under a key of its own, silently. Dispatch as a statement:
+
+```php
+Context::scope(function (): void {
+    DunInvoicesJob::dispatch()->afterCommit();   // a statement: queued inside
+}, …);
+```
+
 ## The rules
 
 - **A1** — no unit inside another. A step under other authority is a follow-up job.
