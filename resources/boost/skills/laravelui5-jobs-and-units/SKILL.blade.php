@@ -98,13 +98,17 @@ who started the run (`setBy`), as whom (`onBehalfOf`), when (`at`), for which mo
 answers with the request's context, the person signed in, or the automation actor; `running()` is null there.
 
 ```php
-public function __construct(private Runs $runs) {}
+// in a unit of work, or a service it calls with its SdkContext — since SDK 4.7
+$row->fill([...$sdk->who(), 'amount' => $amount]);   // set_by, on_behalf_of
 
-$run = $this->runs->current();
-$row->fill([...$run->who(), 'amount' => $amount]);   // set_by, on_behalf_of — since SDK 4.5
+// where no context is held — an observer: the run
+public function __construct(private Runs $runs) {}
+$row->fill([...$this->runs->current()->who(), 'amount' => $amount]);
 ```
 
-- A row of your own records **who**: `who()` (`set_by`, `on_behalf_of`). The delegation is the audit's; never add a
+- A row of your own records **who**: in a unit of work and every service it calls, `...$sdk->who()` from the
+  `SdkContext` in the signature (since SDK 4.7) — pass it down, never look it up; only code that holds no context (an
+  observer) reads the run's `who()`. Both give `set_by`, `on_behalf_of`. The delegation is the audit's; never add a
   `delegation_id` column for it. `acting()` (with `delegation_id`) is for the SDK's logs.
 
 - **Never** `app(SdkContext::class)` or `$container->make(SdkContext::class)` outside `handle()`.

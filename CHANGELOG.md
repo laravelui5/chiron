@@ -8,6 +8,16 @@ packages it describes.
 Each release names the majors it was written against. A guideline that only holds for one major says
 so inline rather than forking the file.
 
+## [4.6.0] - 2026-12-04 – SDK 4.7: who acts, from the context in hand
+
+Written against **odata 5.1 · core 8.5 · sdk 4.7**. A **minor**. Ships with the SDK 4.7 tag and never before it.
+
+### SDK 4.7
+
+- **`SdkContext::who()`** (`laravelui5-jobs-and-units`): a unit of work and what it calls take the `SdkContext` in the
+  signature and fill a row from `...$sdk->who()`; the run's `who()` only where no context is held.
+  (`meta/specs/sdk/audited-execution-v1.0.md` D48.)
+
 ## [4.5.0] - 2026-12-04 – SDK 4.6: the run a test stands for
 
 Written against **odata 5.1 · core 8.5 · sdk 4.6**. A **minor**. Ships with the SDK 4.6 tag and never before it.
