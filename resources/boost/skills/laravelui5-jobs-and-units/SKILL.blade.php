@@ -101,8 +101,11 @@ answers with the request's context, the person signed in, or the automation acto
 public function __construct(private Runs $runs) {}
 
 $run = $this->runs->current();
-$row->fill(['set_by' => $run->setBy, 'on_behalf_of' => $run->onBehalfOf]);
+$row->fill([...$run->who(), 'amount' => $amount]);   // set_by, on_behalf_of — since SDK 4.5
 ```
+
+- A row of your own records **who**: `who()` (`set_by`, `on_behalf_of`). The delegation is the audit's; never add a
+  `delegation_id` column for it. `acting()` (with `delegation_id`) is for the SDK's logs.
 
 - **Never** `app(SdkContext::class)` or `$container->make(SdkContext::class)` outside `handle()`.
 - **Never** `now()` for the run's time — `$run->at`; a job's is its own.

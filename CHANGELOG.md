@@ -8,6 +8,26 @@ packages it describes.
 Each release names the majors it was written against. A guideline that only holds for one major says
 so inline rather than forking the file.
 
+## [4.5.0] - 2026-12-04 – SDK 4.6: the run a test stands for
+
+Written against **odata 5.1 · core 8.5 · sdk 4.6**. A **minor**. Ships with the SDK 4.6 tag and never before it.
+
+### SDK 4.4–4.6
+
+- **A test names its trigger** (`laravelui5-partners`): `in…()` at the signature wraps the body in the run of an
+  action, a command or a job; `runAs…()` runs one step in it (SDK 4.6). (`meta/specs/sdk/audited-execution-v1.0.md`
+  D45 (7), D47.)
+
+## [4.4.0] - 2026-12-04 – SDK 4.5: who acted
+
+Written against **odata 5.1 · core 8.5 · sdk 4.5**. A **minor**. Ships with the SDK 4.5 tag and never before it.
+
+### SDK 4.5
+
+- **`RunContext::who()`** (`laravelui5-jobs-and-units`): a row of the module's own fills `set_by` and `on_behalf_of`
+  from `...$runs->current()->who()`; the delegation stays the audit's. (`meta/specs/sdk/audited-execution-v1.0.md`
+  D46.)
+
 ## [4.3.0] - 2026-12-04 – SDK 4.4: a run is a frame
 
 Written against **odata 5.1 · core 8.5 · sdk 4.4**. A **minor**. Ships with the SDK 4.4 tag and never before it.

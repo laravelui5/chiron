@@ -213,6 +213,11 @@ The SDK's own rules are vetoers too — the shape, the ladder, the platform owne
 `relate()`, `classify()`, `role()`, `scopedRole()`, `group()`, `abilityOf()`, `address()` — through the same ports,
 so a test meets the vetoers production meets.
 
+A test that calls a port or a unit of work **itself** names the trigger it stands for: at its signature
+`it('…', inAction(function () { … }))` (also `inCommand`, `inAutomationCommand`, `inJob`, `inRun($run, …)`), or for
+one step `runAsAction(fn () => …)` (also `runAsCommand`, `runAsAutomationCommand`, `runAsJob`, `runAs($run, …)` —
+since SDK 4.6). Never `Runs::within()` or a `RunContext` of your own where a helper says it.
+
 ## Do not
 
 - **Do not read the actor from `Auth::user()`.** Use `$context->actor()`.
