@@ -109,7 +109,7 @@ first.
 - **Stored files** are delivered at one address, `GET ui5/files/{ulid}`. The package that stores
   files binds `FileDeliveryInterface` (a Laravel service) and answers `resolve($ulid)` with a
   `DeliverableFile` — or `null`, which is a 404 for an unknown and a forbidden file alike; it builds the
-  owning app's context for the check. How the bytes go out — inline or download, caching, ranges,
+  owning app's context for the check and hands it back in the file (`context:`, required since SDK 5.0). How the bytes go out — inline or download, caching, ranges,
   cloud redirects — is the SDK's, and every read is recorded in the report log. Never write a file
   controller of your own.
 

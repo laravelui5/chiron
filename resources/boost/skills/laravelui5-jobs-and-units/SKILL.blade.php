@@ -85,50 +85,51 @@ final class DunInvoicesJob extends AbstractAuditedJob
 }
 ```
 
-- Dispatched from an action, a command or a job, it **keeps that run's key and acts for its
-  initiator**; scheduled, it acts as the automation actor. The change log reads as one story.
+- Dispatched from an action, a command or a job, it **continues that operation**: its key, its initiator, the time
+  of the dispatch. The change log reads as one story.
+- **Never dispatch an audited job outside an operation** (SDK 5.0): it is refused when it runs. Scheduled work is an
+  automation command (`AbstractAutomationCommand`) on the schedule, which dispatches its jobs.
 - **Dispatch after the commit:** `DunInvoicesJob::dispatch()->afterCommit()` — never for a change that
   was rolled back. A job carries no `#[Act]`; its trigger's gate is the gate.
 - Declared with `AbstractJob` (one `jobs` segment, `JOB`); an undeclared job is refused when it runs.
 
 ## Who acts and when, outside `handle()`
 
-Code without the `SdkContext` — a model hook, a service built before the run — takes `Runs` and reads `current()`:
-who started the run (`setBy`), as whom (`onBehalfOf`), when (`at`), for which module (`namespace`). Outside a run it
-answers with the request's context, the person signed in, or the automation actor; `running()` is null there.
-
 ```php
-// in a unit of work, or a service it calls with its SdkContext — since SDK 4.7
+// in a unit of work, or a service it calls with its SdkContext
 $row->fill([...$sdk->who(), 'amount' => $amount]);   // set_by, on_behalf_of
 
-// where no context is held — an observer: the run
-public function __construct(private Runs $runs) {}
-$row->fill([...$this->runs->current()->who(), 'amount' => $amount]);
+// where no context is held — an observer, a model hook: the run in progress (since SDK 5.0)
+$run = Operation::running();                          // null outside every operation
+$row->fill([...$run->who(), 'amount' => $amount]);
 ```
 
 - A row of your own records **who**: in a unit of work and every service it calls, `...$sdk->who()` from the
-  `SdkContext` in the signature (since SDK 4.7) — pass it down, never look it up; only code that holds no context (an
-  observer) reads the run's `who()`. Both give `set_by`, `on_behalf_of`. The delegation is the audit's; never add a
-  `delegation_id` column for it. `acting()` (with `delegation_id`) is for the SDK's logs.
-
+  `SdkContext` in the signature — pass it down, never look it up. Only code that holds no context (an observer, a
+  model hook) reads `Operation::running()`: its `who()`, its `at`, its `correlationId`. Both give `set_by`,
+  `on_behalf_of`. The delegation is the audit's; never add a `delegation_id` column for it. `acting()` (with
+  `delegation_id`) is for the SDK's logs.
+- A model hook that needs a service taking the `SdkContext` is in the wrong place: move the call into the unit of
+  work that saves the model.
 - **Never** `app(SdkContext::class)` or `$container->make(SdkContext::class)` outside `handle()`.
-- **Never** `now()` for the run's time — `$run->at`; a job's is its own.
-- `RunContextFactory` *makes* runs, one method per trigger; the SDK's triggers call it. Read through `Runs`, not the
-  factory.
+- **Never** `now()` for the operation's time — `$run->at` / `$sdk->at()`; a job keeps the time of its dispatch.
+- **`Operation` is the one class of the run** (SDK 5.0; `Runs`, `RunContextFactory` and `Operations` are gone). The
+  SDK's triggers begin it — `Operation::fromSdkContext($sdk, ChangeSource::…)` — and an audited job continues the
+  one it was dispatched in. Your own entry point begins one the same way and runs its work with `runWith()`.
 
 ## A dispatch is queued when its `PendingDispatch` dies
 
 `Job::dispatch()` queues nothing yet: it returns a `PendingDispatch`, which queues the job in its destructor. The job
-takes Laravel's `Context` — and with it the run — as it is **at that moment**. As a statement the object dies at the
-end of the line. Returned out of a closure — **an arrow function returns its expression** — it dies after whatever
+takes Laravel's `Context` — and with it the operation — as it is **at that moment**. As a statement the object dies at
+the end of the line. Returned out of a closure — **an arrow function returns its expression** — it dies after whatever
 wrapped the closure has finished.
 
-- `Runs::within($run, fn () => Job::dispatch())` is safe: `within()` lets a returned `PendingDispatch` go inside the
+- `$operation->runWith(fn () => Job::dispatch())` is safe: `runWith()` lets a returned `PendingDispatch` go inside the
   run and returns `null` for it. Configure the job inside (`fn () => Job::dispatch()->onQueue('x')`), never on what
-  `within()` returns.
+  `runWith()` returns.
 - **Any other bracket that sets the `Context` keeps the trap** — `Context::scope()`, a `try`/`finally` that restores
   state, a helper that returns the closure's result. There `fn () => Job::dispatch()` queues the job after the run
-  closed: it runs as the automation actor, under a key of its own, silently. Dispatch as a statement:
+  closed, without an operation — and an audited job without one is refused. Dispatch as a statement:
 
 ```php
 Context::scope(function (): void {

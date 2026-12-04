@@ -8,6 +8,26 @@ packages it describes.
 Each release names the majors it was written against. A guideline that only holds for one major says
 so inline rather than forking the file.
 
+## [5.0.0] - 2026-12-04 – SDK 5.0: one operation, one class
+
+Written against **odata 5.1 · core 8.5 · sdk 5.0**. A **major**: the `conflict` reads `laravelui5/sdk` `<5.0 || >=6.0`,
+so an installation still on SDK 4 keeps Chiron 4. Ships with the SDK 5.0 tag and never before it. (The 4.7.0 written
+for an SDK 4.8 never shipped; SDK 4.8 was folded into 5.0.)
+
+### SDK 5.0
+
+- **`Operation` is the one class of the run** (`laravelui5-jobs-and-units`): code without the `SdkContext` reads
+  `Operation::running()` — its `who()`, `at`, `correlationId` —; `Runs`, `RunContextFactory` and `Operations` are no
+  longer taught. A dispatch is safe returned out of `runWith()`. (`meta/specs/sdk/audited-execution-v1.0.md`
+  Preamble, D58.)
+- **An audited job runs only within an operation** (`laravelui5-jobs-and-units`): scheduled work is an automation
+  command that dispatches its jobs. (D55.)
+- **The marker action handler is refused** (`laravelui5-actions`): with the SDK, every handler implements
+  `SdkActionHandlerInterface`.
+- **`DeliverableFile` carries its context** (`laravelui5-services`). (D57.)
+- **The automation actor** answers for automation commands and their jobs, no longer for "scheduled jobs"
+  (`laravelui5-partners`).
+
 ## [4.6.0] - 2026-12-04 – SDK 4.7: who acts, from the context in hand
 
 Written against **odata 5.1 · core 8.5 · sdk 4.7**. A **minor**. Ships with the SDK 4.7 tag and never before it.

@@ -126,7 +126,7 @@ installation's values as constants; inject `InstallationInterface`, never resolv
 
 ## The automation actor — who wrote, when nobody did
 
-When a write happens that no person made — `ui5:sync`, a scheduled job, an automation command — the
+When a write happens that no person made — `ui5:sync`, an automation command and the jobs it dispatches — the
 **automation actor** is recorded as its author: the partner whose e-mail the SDK setting `automation_actor`
 names, by default `support@pragmatiqu.io` (the support department). The operator may name another partner
 of any type in the Settings app. A missing partner stops the run.
@@ -216,7 +216,7 @@ so a test meets the vetoers production meets.
 A test that calls a port or a unit of work **itself** names the trigger it stands for: at its signature
 `it('…', inAction(function () { … }))` (also `inCommand`, `inAutomationCommand`, `inJob`, `inRun($run, …)`), or for
 one step `runAsAction(fn () => …)` (also `runAsCommand`, `runAsAutomationCommand`, `runAsJob`, `runAs($run, …)` —
-since SDK 4.6). Never `Runs::within()` or a `RunContext` of your own where a helper says it.
+since SDK 4.6). Never `Operation::ofRun()` or a `RunContext` of your own where a helper says it.
 
 ## Do not
 

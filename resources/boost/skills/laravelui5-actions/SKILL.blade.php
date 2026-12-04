@@ -256,14 +256,12 @@ class CreateGroupAction extends AbstractUi5Action { /* … */ }
   `RemoveGroupRole`) — a full `SdkRole::TenantAdmin`-gated set; `AddGroupRole` shows a `{group}`
   route id + a `role_id` body field.
 
-## Legacy pattern (still supported — you'll see it in older handlers)
+## Legacy pattern (refused since SDK 5.0)
 
-Pre-typed actions implement the empty marker `ActionHandlerInterface` with
-`handle(): array`, resolving the FormRequest + `#[Parameter]`s **as `handle()` arguments** via
-`Core\Runtime\ExecutableInvoker`, and returning a status array. The dispatcher's "family branch"
-still routes these. **Don't write new ones** — use the typed contract above — but recognize the
-shape when editing existing code, and move it onto the typed contract when you touch it: a marker handler runs
-outside the unit-of-work runner, so nothing it writes reaches the audit. The SDK's own Partners handlers moved in 2.0.
+Pre-typed actions implemented the empty marker `ActionHandlerInterface` with `handle(): array`, resolving the
+FormRequest + `#[Parameter]`s **as `handle()` arguments** via `Core\Runtime\ExecutableInvoker`. Since SDK 5.0 the
+SDK's dispatcher refuses such a handler. Meeting one in an installation with the SDK, **move it onto the typed
+contract above**: a marker handler ran outside the unit-of-work runner, so nothing it wrote reached the audit.
 
 ## Checklist
 
