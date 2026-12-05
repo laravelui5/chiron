@@ -116,7 +116,7 @@ the next one, and for a major whose forms it no longer teaches, the earlier ones
 "conflict": {
     "laravelui5/odata": "<4.0 || >=6.0",
     "laravelui5/core": "<8.0 || >=9.0",
-    "laravelui5/sdk": "<3.0 || >=4.0"
+    "laravelui5/sdk": "<5.0 || >=7.0"
 }
 ```
 

@@ -8,6 +8,14 @@ packages it describes.
 Each release names the majors it was written against. A guideline that only holds for one major says
 so inline rather than forking the file.
 
+## [5.1.0] - Unreleased – SDK 6.0: covered, nothing to unlearn
+
+Written against **odata 5.1 · core 8.5 · sdk 6.0**. The `conflict` reads `laravelui5/sdk` `<5.0 || >=7.0`: SDK 6.0
+breaks only the TMS loading contracts — `insert()` of `MasterDataInterface`, `MasterDataExtensionInterface` and
+`OpeningRecordInterface` takes the unit's `SdkContext $sdk` (`meta/specs/sdk/tms-v1.0.md` ST‑D11) —, and no guideline or
+skill teaches them. Everything Chiron 5.0 teaches holds on SDK 5 and 6 alike, so this release widens the range instead
+of opening a major. Ships with the SDK 6.0 tag and never before it.
+
 ## [5.0.0] - 2026-12-04 – SDK 5.0: one operation, one class
 
 Written against **odata 5.1 · core 8.5 · sdk 5.0**. A **major**: the `conflict` reads `laravelui5/sdk` `<5.0 || >=6.0`,
