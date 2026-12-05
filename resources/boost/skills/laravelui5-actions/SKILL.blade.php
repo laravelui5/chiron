@@ -126,8 +126,8 @@ class UpdateGroupHandler implements SdkActionHandlerInterface
   refusal exceptions implement the interface instead of being caught in every handler.
 - `$transaction->touched('/EntitySet')` — mark OData paths the client should refresh post-commit.
 - `$transaction->info(MessageText::of('messages.<...>', [$param]))` — attach a business message. Its
-  key lives in the app's bundle; the server resolves it and the response carries `text` beside `key`
-  and `params`, which the client shows. Put the key in `i18n.properties` **and** every locale file.
+  key lives in the app's bundle; the server resolves it and the response carries only the finished
+  `text`, which the client shows — never branch on a key, read a `code` or the action's `data`. Put the key in `i18n.properties` **and** every locale file.
 
 Returning without sealing — or returning a different response — is a `SealViolationException`.
 A thrown exception rolls the transaction back and serializes a technical failure.

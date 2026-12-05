@@ -82,8 +82,7 @@ $this->app->tag([MissingTariffRule::class], WorkItemRuleInterface::class);
 - **The text is free text in the tenant's base language** — the run writes it at night, with no request to take a
   language from. No message keys.
 - **The action opens the subject in the app that owns it.** The inbox never edits. It is an `AbstractIntent`
-  (`Ui5ArtifactOpenIntent` for an app), stored as `{name, parameters}`; never the array form of SDK 4.0 —
-  deprecated since 4.2, gone with the next major.
+  (`Ui5ArtifactOpenIntent` for an app), stored as `{name, parameters}`; the array form of SDK 4.0 is gone.
 
 ## The addressee
 

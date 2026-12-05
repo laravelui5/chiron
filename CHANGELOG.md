@@ -27,6 +27,10 @@ for an SDK 4.8 never shipped; SDK 4.8 was folded into 5.0.)
 - **`DeliverableFile` carries its context** (`laravelui5-services`). (D57.)
 - **The automation actor** answers for automation commands and their jobs, no longer for "scheduled jobs"
   (`laravelui5-partners`).
+- **A message on the wire is its text alone** (`laravelui5-actions`): `key` and `params` stay on the server.
+  (`meta/specs/sdk/action-messaging-v1.0.md` D23.)
+- **A work item's action is an intent** (`laravelui5-work-items`); the array form of SDK 4.0 is gone.
+  (`meta/specs/sdk/work-items-v1.0.md` WI‑D26.)
 
 ## [4.6.0] - 2026-12-04 – SDK 4.7: who acts, from the context in hand
 
