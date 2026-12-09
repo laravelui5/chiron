@@ -6,10 +6,11 @@ description: >-
   whenever writing business logic that changes data outside an action's handler (a dunning step, an
   import row, a nightly job), scaffolded with `php artisan ui5:unit` and `php artisan ui5:job`. Covers
   `WorkUnitInterface` and the seal, the declaration (`AbstractWorkUnit`, `AbstractJob`), the runner,
-  `AbstractAuditedJob`, `afterCommit()`, the rules A1–A3 and K1, operations, and the catalogue
-  opt-out. Triggers: "unit of work", "WorkUnit", "ui5:unit", "ui5:job", "queued job", "nightly job",
+  `AbstractAuditedJob`, `afterCommit()`, the rules A1–A3 and K1, operations, the Entry for a webhook
+  or public form, and the catalogue opt-out. Triggers: "unit of work", "WorkUnit", "ui5:unit", "ui5:job", "queued job", "nightly job",
   "dispatch a job", "afterCommit", "transaction", "BusinessTransaction outside an action",
-  "WorkUnitRunner", "who did this job act for".
+  "WorkUnitRunner", "who did this job act for", "webhook", "write from a public form",
+  "AuditService", "Entry", "EntryFailedException".
 license: MIT
 metadata:
   author: laravelui5
@@ -115,7 +116,36 @@ $row->fill([...$run->who(), 'amount' => $amount]);
 - **Never** `now()` for the operation's time — `$run->at` / `$sdk->at()`; a job keeps the time of its dispatch.
 - **`Operation` is the one class of the run** (SDK 5.0; `Runs`, `RunContextFactory` and `Operations` are gone). The
   SDK's triggers begin it — `Operation::fromSdkContext($sdk, ChangeSource::…)` — and an audited job continues the
-  one it was dispatched in. Your own entry point begins one the same way and runs its work with `runWith()`.
+  one it was dispatched in.
+@if (interface_exists(\LaravelUi5\Sdk\Audit\Contracts\AuditServiceInterface::class))
+  An entry point of your own that is no action — a webhook, a public form — opens an **Entry** (below); never
+  `Operation::fromSdkContext()` yourself.
+
+## A request that is no action: the Entry
+
+A webhook, a public form, a step before the person who acts is a partner (a lead) has no action to run in. It asks
+`AuditServiceInterface` for a run — injected, never looked up — and writes through units of work:
+
+```php
+public function __invoke(Request $request, AuditServiceInterface $audit, RegisterLeadUnit $register): Response
+{
+    $audit->run('acme.webhooks.calendly', fn (SdkContext $sdk, WorkUnitRunnerInterface $runner) =>
+        $runner->run($register, new BusinessContext(validated: $request->validated()), $sdk));
+
+    return response()->noContent();
+}
+```
+
+- The token (`acme.webhooks.calendly`) is a plain string: the head's namespace. Prefix it with your module's.
+- The automation actor acts. A partner as third argument makes the run act **on behalf of** it: the partner is the
+  actor, the automation actor the principal; no delegation, and no authority is checked — you answer for it.
+- Write **only through the runner `$work` receives**. A unit that rolls back ends the run at once with
+  `EntryFailedException` (its `refusal()` tells why); let it propagate — a failed run always ends with an exception.
+- **Never open an Entry inside a run** (an action, a command, a job): it is refused with a `LogicException`.
+- Not for scheduled work — that is an automation command; not for a person in the UI — that is an action.
+@else
+  Your own entry point begins one the same way and runs its work with `runWith()`.
+@endif
 
 ## A dispatch is queued when its `PendingDispatch` dies
 

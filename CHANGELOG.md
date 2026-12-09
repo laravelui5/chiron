@@ -8,6 +8,20 @@ packages it describes.
 Each release names the majors it was written against. A guideline that only holds for one major says
 so inline rather than forking the file.
 
+## [5.2.0] - Unreleased – SDK 6.1: the Entry
+
+Written against **odata 5.1 · core 8.5 · sdk 6.1**. The `conflict` stays `laravelui5/sdk` `<5.0 || >=7.0`: the new
+section renders only where `AuditServiceInterface` exists, so an installation on SDK 6.0 reads what 5.1 taught. Ships
+with the SDK 6.1 tag and never before it.
+
+### SDK 6.1
+
+- **A request that is no action opens an Entry** (`laravelui5-jobs-and-units`): a webhook or a public form asks
+  `AuditServiceInterface::run()` for a run and writes through the runner it hands in; a rolled-back unit ends the run
+  with `EntryFailedException`; never inside a run; a partner passed on behalf of is the actor, the automation actor
+  the principal. Replaces "begin an `Operation` yourself" for such entry points. (`meta/specs/sdk/audited-execution-v1.0.md`
+  D60.)
+
 ## [5.1.0] - Unreleased – SDK 6.0: covered, nothing to unlearn
 
 Written against **odata 5.1 · core 8.5 · sdk 6.0**. The `conflict` reads `laravelui5/sdk` `<5.0 || >=7.0`: SDK 6.0
