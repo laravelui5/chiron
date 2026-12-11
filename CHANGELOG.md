@@ -8,6 +8,21 @@ packages it describes.
 Each release names the majors it was written against. A guideline that only holds for one major says
 so inline rather than forking the file.
 
+## [5.3.0] - Unreleased – SDK 6.2: the open unit of work
+
+Written against **odata 5.1 · core 8.5 · sdk 6.2**. The `conflict` stays `laravelui5/sdk` `<5.0 || >=7.0`: the new
+section renders only where `UnitOfWorkInterface` exists. Ships with the SDK 6.2 tag and never before it.
+
+### SDK 6.2
+
+- **A service that writes asks for the open unit of work** (`laravelui5-jobs-and-units`): inject
+  `UnitOfWorkInterface`, `require()` at the top of every writing method; never `Operation::running()` as the guard;
+  the runner refuses a unit outside every run (`OutsideRunException`). (`meta/specs/sdk/audited-execution-v1.0.md`
+  D61, D62.)
+- **A mechanism is not a seam** (`laravelui5-services`): the SDK's Partners API ports, the work items and the Entry are
+  bound fixed and never rebound; a module binds its own mechanisms fixed, `…If` only for seams.
+  (`meta/specs/sdk/weave-services-v1.0.md` WS‑D37.)
+
 ## [5.2.0] - Unreleased – SDK 6.1: the Entry
 
 Written against **odata 5.1 · core 8.5 · sdk 6.1**. The `conflict` stays `laravelui5/sdk` `<5.0 || >=7.0`: the new

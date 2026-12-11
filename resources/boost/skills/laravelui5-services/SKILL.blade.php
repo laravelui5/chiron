@@ -98,6 +98,14 @@ $this->services->getService(PostDocumentInterface::class)->handle($request);
 A Laravel service is replaced by binding your own in your service provider; package providers boot in
 alphabetical order of `installed.json`, and `…If` makes the owner's default yield to whoever binds
 first.
+@if (interface_exists(\LaravelUi5\Sdk\Execution\Contracts\UnitOfWorkInterface::class))
+
+**A mechanism is not a seam.** A service that carries a guarantee is bound fixed — a plain `singleton` to a `final`
+class — and is never rebound: the SDK's Partners API ports (`PartnersInterface`, `PartnerRolesInterface`,
+`RelationshipsInterface`, `AuthorizationsInterface`, `AddressesInterface`), `WorkItemServiceInterface`,
+`AuditServiceInterface`. Take part in the Partners API with a vetoer, never with a replacement. Bind your own module's
+mechanisms the same way; `…If` only for what is meant to be replaced.
+@endif
 
 ## What else a module releases
 

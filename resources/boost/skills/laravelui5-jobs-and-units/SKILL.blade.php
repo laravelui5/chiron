@@ -10,7 +10,8 @@ description: >-
   or public form, and the catalogue opt-out. Triggers: "unit of work", "WorkUnit", "ui5:unit", "ui5:job", "queued job", "nightly job",
   "dispatch a job", "afterCommit", "transaction", "BusinessTransaction outside an action",
   "WorkUnitRunner", "who did this job act for", "webhook", "write from a public form",
-  "AuditService", "Entry", "EntryFailedException".
+  "AuditService", "Entry", "EntryFailedException", "is a unit of work open", "UnitOfWorkInterface",
+  "OutsideUnitOfWorkException", "OutsideRunException".
 license: MIT
 metadata:
   author: laravelui5
@@ -147,6 +148,35 @@ public function __invoke(Request $request, AuditServiceInterface $audit, Registe
   Your own entry point begins one the same way and runs its work with `runWith()`.
 @endif
 
+@if (interface_exists(\LaravelUi5\Sdk\Execution\Contracts\UnitOfWorkInterface::class))
+## A service that writes asks for the open unit of work
+
+A service — code a unit of work calls — writes inside its caller's unit: it opens none and seals nothing. Each
+method that writes begins with the precondition, before the first write. Inject `UnitOfWorkInterface`:
+
+```php
+final readonly class GrantService implements GrantServiceInterface
+{
+    public function __construct(private UnitOfWorkInterface $unitOfWork) {}
+
+    public function grant(int $tokenId, string $bundle): int
+    {
+        $unit = $this->unitOfWork->require();   // OutsideUnitOfWorkException when none is open
+        // … $unit->run->setBy, $unit->run->at …
+    }
+}
+```
+
+- `require()` for a method that writes; `current()` (null, never throws) only for code that may run either way.
+- A method that only reads asks nothing.
+- **Never** guard with `Operation::running()`: a command is inside its operation before the runner opens a unit, and
+  a write in between lands outside the transaction and the change log.
+- **Never** a base class or a parameter naming the caller for this; one line at the top of the method, the stack trace
+  names it.
+- The runner opens a unit only inside a run (`OutsideRunException` otherwise): call `$runner->run()` from a trigger —
+  an action, an audited command or job, an Entry —, never from a seeder, a controller or Tinker on its own.
+
+@endif
 ## A dispatch is queued when its `PendingDispatch` dies
 
 `Job::dispatch()` queues nothing yet: it returns a `PendingDispatch`, which queues the job in its destructor. The job
