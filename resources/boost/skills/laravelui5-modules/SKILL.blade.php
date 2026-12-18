@@ -8,12 +8,14 @@ description: >-
   single-source rule, explicit registration in config/ui5.php, the path-repository wiring, the
   LaravelUi5.init arm-then-route contract, the two places a UI5 library must be declared, the
   workspace vs package source strategies and .ui5-sources.php, and what ui5:assemble is (and is
-  not), and — with the SDK — how a module contributes a worker to ui5:sync. Adding an artifact to an
+  not), how controllers listen to the EventBus and to routes, and — with the SDK — how a module
+  contributes a worker to ui5:sync. Adding an artifact to an
   existing module is a different task — see laravelui5-artifacts.
   Triggers: "new module", "new app", "ui5:app", "ui5:lib", "ui5:assemble", "config/ui5.php",
   "module not found", "app does not resolve", "failed to load library.js", "how do I serve my UI5
   sources", "path repository", "LaravelUi5.init", "Component-preload", "yo easy-ui5", "sync worker",
-  "SyncWorkerInterface", "blocker", "ui5:ready".
+  "SyncWorkerInterface", "blocker", "ui5:ready", "EventBus", "subscribe", "attachPatternMatched", "listen",
+  "unbound-method".
 license: MIT
 metadata:
   author: laravelui5
@@ -254,6 +256,32 @@ degrades predictably:
 > the action, `#[Read]` on the entity set). Never let a `can()` check be the only thing between an
 > actor and an operation.
 
+@if (version_compare(\LaravelUi5\Core\CoreModule::VERSION, '8.7.0', '>='))
+### Listening between views: `listen()` and `listenRoute()`
+
+Views of a flexible-column app talk to each other over the component's EventBus. A controller that extends
+`com/laravelui5/core/BaseController` (Core 8.7+) listens through the base. The subscription lives as long as the
+controller does:
+
+```ts
+public onInit(): void {
+    this.listen<OpenData>("partner", "open", (data) => this.onOpen(data));
+    this.listenRoute("partnerDetail", (event) => this.onPartnerRouteMatched(event));
+}
+
+private onOpen(data: OpenData): void { /* only the event's data — no channel, no event name */ }
+```
+
+- **The handler is an arrow function.** It keeps the controller as `this` without a method reference, so
+  typescript-eslint's `unbound-method` has nothing to report. `listen<T>` types the data.
+- **The base `onExit()` ends every subscription.** A controller does not write `unsubscribe` or
+  `detachPatternMatched`. If it has an `onExit` of its own, that method calls `super.onExit()`.
+- **Never** pair `getEventBus().subscribe(channel, event, this.onX, this)` in `onInit` with `unsubscribe` in
+  `onExit`. Never attach `attachPatternMatched` without detaching it either: the route outlives the view.
+- **Publishing is unchanged:** `this.getOwnerComponent().getEventBus().publish(channel, event, data)`. In TypeScript
+  the data is an object literal with `satisfies OpenData`.
+
+@endif
 ## A library that serves data
 
 Since core 8.1 a library can also be an OData service: extend `AbstractUi5ODataLibrary`, declare its sets in

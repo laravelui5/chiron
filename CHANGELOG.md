@@ -8,6 +8,20 @@ packages it describes.
 Each release names the majors it was written against. A guideline that only holds for one major says
 so inline rather than forking the file.
 
+## [5.4.0] - 2026-12-18 – Core 8.7: controllers listen through the base
+
+Written against **odata 5.1 · core 8.7 · sdk 6.2**. A **minor**. The `conflict` is unchanged: the new section renders only
+where `CoreModule::VERSION` is 8.7.0 or higher, so an installation on Core 8.0–8.6 reads what 5.3 taught. Ships with the
+Core 8.7 tag and never before it.
+
+### Core 8.7
+
+- **Controllers listen through the base** (`laravelui5-modules`, Core ROADMAP `OP98`, `@laravelui5/core` 7.6.0):
+  `this.listen<T>(channel, event, (data) => …)` and `this.listenRoute(route, (event) => …)` in `onInit`; the base
+  `onExit()` ends both, and a controller's own `onExit` calls `super.onExit()`. Never the pair
+  `subscribe(…, this.onX, this)` / `unsubscribe`, never `attachPatternMatched` without detaching. The arrow function
+  needs no method reference, so typescript-eslint's `unbound-method` stays silent.
+
 ## [5.3.0] - Unreleased – SDK 6.2: the open unit of work
 
 Written against **odata 5.1 · core 8.5 · sdk 6.2**. The `conflict` stays `laravelui5/sdk` `<5.0 || >=7.0`: the new
